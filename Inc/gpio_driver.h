@@ -15,12 +15,7 @@
 #define TFT_RST_HIGH()  (GPIOB->BSRR = 0x00000100U)  // PB8 = 1
 #define TFT_RST_TOGGLE() (GPIOB->ODR ^= 0x00000100U) // PB8 toggle
 
-// pin test PB0
-#define TEST_PIN_LOW()    (GPIOB->BSRR = 0x00010000U) // PB0 = 0
-#define TEST_PIN_HIGH()   (GPIOB->BSRR = 0x00000001U) // PB0 = 1
-
 void TFT_ctrl_gpio_init(void);
 void test_TFT_pins(void);
-void config_pin_pb0_output(void);
 
 #endif

@@ -43,22 +43,3 @@ void test_TFT_pins(void)
     TFT_DC_DATA();
     Delay_loop(1000000);
 }
-
-void config_pin_pb0_output(void)
-{
-    // 1. Habilitar reloj de GPIOB
-    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOBEN;
-    /* 2. MODER: PB0 como OUTPUT (01)
-       PB0 -> bits [1:0]
-    */
-    GPIOB->MODER &= ~0x00000003U;   // limpia PB0
-    GPIOB->MODER |=  0x00000001U;   // OUTPUT en PB0
-
-    /* 3. OTYPER: push-pull (0) */
-    GPIOB->OTYPER &= ~0x00000001U;  // bit 0 = 0
-    /* 4. OSPEEDR: alta velocidad (11) */
-    GPIOB->OSPEEDR |=  0x00000003U; // PB0 high speed
-    /* 5. PUPDR: sin pull-up / pull-down (00) */
-    GPIOB->PUPDR &= ~0x00000003U;
-    
-}

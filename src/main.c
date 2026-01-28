@@ -4,6 +4,7 @@
 #include "system_clock_driver.h"
 #include "spi_driver.h"
 #include "gpio_driver.h"
+#include "pwm_driver.h"
 #include "ILI9341_driver.h"
 
 // borrar
@@ -28,34 +29,27 @@ float rpmr_data = 4;
 float rpme_data = 0;
 float time_data = 0;
 char val_step[5];        
+uint32_t brillo = 300;
 
 uint16_t vec_datar[divs_col_grafica];
 uint16_t vec_datae[divs_col_grafica];
 uint16_t posx_act_data = 0;
 uint8_t i = 0;
 
+void ini_pantalla(void);
+
 int main(void)
 {
     SystemClock_Config();
-    TFT_ctrl_gpio_init();
-    config_pin_pb0_output();
-    SPI1_gpio_init();
-    SPI1_init();
-
-
-    reset_TFT();
-    ILI9341_init();
-    ili_plantilla_grafica();
-    // relleno de vector de datos
+    ini_pantalla();
     val_step[4] = '\0';
     for(i = 0; i < divs_col_grafica; i++)
     {
         vec_datar[i] = (uint16_t)(((inicio_y_grafica + altura_grafica)-(0 * altura_grafica / max_valor_eje_y))-offset_en_grafica);
         vec_datae[i] = (uint16_t)(((inicio_y_grafica + altura_grafica)-(0 * altura_grafica / max_valor_eje_y))-offset_en_grafica);
-    }    
+    }   
     while (1) 
     {
-        TEST_PIN_HIGH();
         // Escribir RPMr
         ili_float_2_intstring(rpmr_data, val_step);
         draw_string(posx_float_rpmr, posy_float_rpmr, val_step, COLOR_BLANCO, COLOR_NEGRO);
@@ -96,9 +90,17 @@ int main(void)
         {
             time_data = 0;
         }
-        TEST_PIN_LOW();
         Delay_ms(50);
 
     }
 }
-
+void ini_pantalla(void)
+{
+    TFT_ctrl_gpio_init();
+    pwm_pb0_tim3_init(10000, 450); // PWM Usado para brillo TFT
+    SPI1_gpio_init();
+    SPI1_init();
+    reset_TFT();
+    ILI9341_init();
+    ili_plantilla_grafica();
+}

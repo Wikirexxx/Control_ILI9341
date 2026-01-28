@@ -42,5 +42,6 @@ void ili_draw_rect(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t rgb5
 void ili_draw_point4(uint16_t x, uint16_t y, uint16_t color);
 void ili_float_2_intstring(float val, char* buf);
 void ili_plantilla_grafica(void);
+void ili_brightness(uint32_t brightness);
 
 #endif

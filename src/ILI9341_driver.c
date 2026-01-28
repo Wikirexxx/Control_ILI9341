@@ -5,6 +5,7 @@
 #include "ILI9341_driver.h"
 #include "system_clock_driver.h"
 #include "Chars.h"
+#include "pwm_driver.h"
 
 // Maximos caracteres por rengló 40, cuenta con 32 renglones
 
@@ -360,4 +361,8 @@ void ili_plantilla_grafica(void)
     draw_string(pos_text_datos_x, pos_text_tiempo_y, "Time:", COLOR_BLANCO, COLOR_NEGRO); 
     draw_string(pos_text_datos_x, pos_text_error_y, "Error abs:", COLOR_BLANCO, COLOR_NEGRO); 
     draw_string(pos_text_datos_x + pos_unidades_y_Offset_x, pos_unidades_y, "RPM", COLOR_BLANCO, COLOR_NEGRO);
+}
+void ili_brightness(uint32_t brightness)
+{
+    pwm_pb0_tim3_set_duty(brightness);
 }
