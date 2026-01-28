@@ -24,7 +24,7 @@
 #define max_valor_eje_y 620
 #define division_eje_y 10
 #define offset_alinea_y 7
-#define divs_col_grafica 42
+#define divs_col_grafica 105
 #define pos_text_datos_x 0
 #define pos_text_vel_r_y 30
 #define pos_text_tiempo_y 50
@@ -32,6 +32,19 @@
 #define pos_text_error_y 60
 #define pos_unidades_y 80
 #define pos_unidades_y_Offset_x 5 
+
+#define posx_float_rpmr 40
+#define posy_float_rpmr 30
+#define posx_float_rpme 40
+#define posy_float_rpme 40
+#define posx_float_time 40
+#define posy_float_time 50
+#define inc_col_data 2
+#define offset_en_grafica 3
+
+static uint16_t vec_datar[divs_col_grafica];
+static uint16_t vec_datae[divs_col_grafica];
+static uint16_t posx_act_data = 0;
 
 void SPI1_send_CMD(uint8_t cmd)
 {
@@ -365,4 +378,45 @@ void ili_plantilla_grafica(void)
 void ili_brightness(uint32_t brightness)
 {
     pwm_pb0_tim3_set_duty(brightness);
+}
+void ili_fill_graphs(void)
+{
+    char val_step[5];        
+    val_step[4] = '\0';
+    uint8_t i = 0;
+    for(i = 0; i < divs_col_grafica; i++)
+    {
+        vec_datar[i] = (uint16_t)(((inicio_y_grafica + altura_grafica)-(0 * altura_grafica / max_valor_eje_y))-offset_en_grafica);
+        vec_datae[i] = (uint16_t)(((inicio_y_grafica + altura_grafica)-(0 * altura_grafica / max_valor_eje_y))-offset_en_grafica);
+    }   
+}
+void ili_draw_graph(float rpmr_data, float rpme_data, float time_data)
+{
+    char val_step[5];        
+    val_step[4] = '\0';
+
+    // Escribir RPMr
+    ili_float_2_intstring(rpmr_data, val_step);
+    draw_string(posx_float_rpmr, posy_float_rpmr, val_step, COLOR_BLANCO, COLOR_NEGRO);
+    // Escribir RPMe
+    ili_float_2_intstring(rpme_data, val_step);
+    draw_string(posx_float_rpme, posy_float_rpme, val_step, COLOR_BLANCO, COLOR_NEGRO);
+    // Escribir Tiempo
+    ili_float_2_intstring(time_data, val_step);
+    draw_string(posx_float_time, posy_float_time, val_step, COLOR_BLANCO, COLOR_NEGRO);
+
+    //Procedimiento de grafica
+    ili_draw_point4(posx_act_data * inc_col_data + inicio_x_grafica,  vec_datar[posx_act_data], COLOR_BLANCO); // Se borra el punto actual
+    ili_draw_point4(posx_act_data * inc_col_data + inicio_x_grafica, (uint16_t)(((inicio_y_grafica + altura_grafica)-(rpmr_data * altura_grafica / max_valor_eje_y))-offset_en_grafica) , COLOR_ROJO); // Se dibuja el nuevo punto
+
+    ili_draw_point4(posx_act_data * inc_col_data + inicio_x_grafica,  vec_datae[posx_act_data], COLOR_BLANCO); // Se borra el punto actual
+    ili_draw_point4(posx_act_data * inc_col_data + inicio_x_grafica, (uint16_t)(((inicio_y_grafica + altura_grafica)-(rpme_data * altura_grafica / max_valor_eje_y))-offset_en_grafica) , COLOR_AZUL); // Se dibuja el nuevo punto
+
+    vec_datar[posx_act_data] = (uint16_t)(((inicio_y_grafica + altura_grafica)-(rpmr_data * altura_grafica / max_valor_eje_y))-offset_en_grafica); // Se guarda el nuevo punto
+    vec_datae[posx_act_data] = (uint16_t)(((inicio_y_grafica + altura_grafica)-(rpme_data * altura_grafica / max_valor_eje_y))-offset_en_grafica); // Se guarda el nuevo punto
+    posx_act_data = posx_act_data + 1;
+    if (posx_act_data >= divs_col_grafica)
+    {
+        posx_act_data = 0;
+    }
 }

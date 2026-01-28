@@ -43,5 +43,7 @@ void ili_draw_point4(uint16_t x, uint16_t y, uint16_t color);
 void ili_float_2_intstring(float val, char* buf);
 void ili_plantilla_grafica(void);
 void ili_brightness(uint32_t brightness);
+void ili_fill_graphs(void);
+void ili_draw_graph(float rpmr_data, float rpme_data, float time_data);
 
 #endif
